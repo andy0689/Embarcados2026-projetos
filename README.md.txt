@@ -7,7 +7,7 @@
 
 ---
 
-# 🚀 Práticas de Sistemas Embarcados
+# 🚀 Práticas de Sistemas Embarcados 
 
 Este repositório contém 4 práticas desenvolvidas para o aprendizado de programação de hardware, periféricos e lógica de jogos utilizando teclados matriciais e LEDs.
 
