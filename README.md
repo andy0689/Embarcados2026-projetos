@@ -3,7 +3,7 @@
 * **Curso:** Engenharia de Computação
 * **Disciplina:** Projeto de Sistemas Computacionais Embarcados
 * **Docente:** Emerson Carlos Pedrino
-* **Departamento:** Departamento de Computação - UFSCar
+* **Departamento:** Departamento de Computação - UFSCar  
 
 ---
 
