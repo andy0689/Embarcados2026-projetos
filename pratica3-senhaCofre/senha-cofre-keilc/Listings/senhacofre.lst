@@ -1,0 +1,169 @@
+C51 COMPILER V9.60.7.0   SENHACOFRE                                                        04/16/2026 18:42:10 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE SENHACOFRE
+OBJECT MODULE PLACED IN .\Objects\senhacofre.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE senhacofre.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listing
+                    -s\senhacofre.lst) TABS(2) OBJECT(.\Objects\senhacofre.obj)
+
+line level    source
+
+   1          #include <reg51.h>
+   2          
+   3          // Definição dos pinos conforme hardware
+   4          sbit EN = P1^2;
+   5          sbit RS = P1^3;
+   6          
+   7          // Pinos de dados (P1.4 a P1.7 no modo 4 bits)
+   8          #define LCD_DATA P1 
+   9          
+  10          // Teclado nas linhas P0.0-P0.3 e colunas P0.4-P0.6
+  11          sbit L0 = P0^3;
+  12          sbit L1 = P0^2;
+  13          sbit L2 = P0^1;
+  14          sbit L3 = P0^0;
+  15          
+  16          sbit C0 = P0^6;
+  17          sbit C1 = P0^5;
+  18          sbit C2 = P0^4;
+  19          
+  20          // Variáveis globais
+  21          char senha_correta[] = "1234";
+  22          char senha_digitada[4];
+  23          
+  24          // --- Funções de Atraso ---
+  25          void delay(unsigned int t) {
+  26   1          while(t--);
+  27   1      }
+  28          
+  29          void longerDelay(unsigned int t) {
+  30   1          unsigned int i, j;
+  31   1          for(i=0; i<t; i++)
+  32   1              for(j=0; j<125; j++);
+  33   1      }
+  34          
+  35          // --- Funções do LCD ---
+  36          void clock() {
+  37   1          EN = 1;
+  38   1          delay(10); // Pequeno pulso de estabilização
+  39   1          EN = 0;
+  40   1      }
+  41          
+  42          void sendNibble(unsigned char n) {
+  43   1          // Mantém os pinos baixos de P1 e envia o nibble alto para P1.4-P1.7
+  44   1          LCD_DATA = (LCD_DATA & 0x0F) | (n & 0xF0);
+  45   1          clock();
+  46   1      }
+  47          
+  48          void sendByte(unsigned char valor, bit modo) {
+  49   1          RS = modo; // 0 para comando, 1 para dado
+  50   1          sendNibble(valor);      // Envia os 4 bits altos (nibble superior)
+  51   1          sendNibble(valor << 4); // Envia os 4 bits baixos (nibble inferior)
+  52   1          delay(100);
+  53   1      }
+  54          
+C51 COMPILER V9.60.7.0   SENHACOFRE                                                        04/16/2026 18:42:10 PAGE 2   
+
+  55          void initLCD() {
+  56   1          longerDelay(50); // Aguarda o LCD ligar totalmente
+  57   1          RS = 0;
+  58   1          
+  59   1          // Sequência de inicialização para modo 4 bits
+  60   1          sendNibble(0x30); 
+  61   1          longerDelay(5);
+  62   1          sendNibble(0x30);
+  63   1          delay(200);
+  64   1          sendNibble(0x30);
+  65   1          
+  66   1          sendNibble(0x20);      // Define modo 4 bits
+  67   1          sendByte(0x28, 0);     // 4 bits, 2 linhas, fonte 5x7
+  68   1          sendByte(0x0C, 0);     // Display ON, Cursor OFF
+  69   1          sendByte(0x06, 0);     // Incremento automático do cursor
+  70   1          sendByte(0x01, 0);     // Clear Display
+  71   1          longerDelay(15);       // Delay crucial após limpeza
+  72   1      }
+  73          
+  74          void escreverTexto(char *str) {
+  75   1          while(*str) {
+  76   2              sendByte(*str++, 1);
+  77   2          }
+  78   1      }
+  79          
+  80          // --- Varredura do Teclado ---
+  81          char scanKey() {
+  82   1          char teclas[4][3] = { {'1','2','3'}, {'4','5','6'}, {'7','8','9'}, {'*','0','#'} };
+  83   1          int i;
+  84   1          while(1) {
+  85   2              for(i=0; i<4; i++) {
+  86   3                  P0 = 0xFF; // Reseta a porta
+  87   3                  // Ativa uma linha por vez (Lógica invertida/Pull-up)
+  88   3                  if(i==0) L0=0; else if(i==1) L1=0; else if(i==2) L2=0; else L3=0;
+  89   3                  
+  90   3                  // Verifica se alguma coluna foi aterrada
+  91   3                  if(C0 == 0) { longerDelay(20); while(C0==0); return teclas[i][0]; }
+  92   3                  if(C1 == 0) { longerDelay(20); while(C1==0); return teclas[i][1]; }
+  93   3                  if(C2 == 0) { longerDelay(20); while(C2==0); return teclas[i][2]; }
+  94   3              }
+  95   2          }
+  96   1      }
+  97          
+  98          // --- Programa Principal ---
+  99          void main() {
+ 100   1          int i, erro;
+ 101   1          
+ 102   1          initLCD();
+ 103   1          
+ 104   1          while(1) {
+ 105   2              sendByte(0x01, 0);    // Comando para limpar o display
+ 106   2              longerDelay(20);      // Aumentado para 20 para garantir o primeiro caractere
+ 107   2              
+ 108   2              // --- ALTERAÇÃO AQUI: Frase personalizada para a versão em C ---
+ 109   2              escreverTexto("Digite a senha:"); 
+ 110   2              
+ 111   2              sendByte(0xC0, 0);    // Posiciona o cursor na segunda linha (0x80 + 0x40)
+ 112   2              
+ 113   2              // Coleta os 4 dígitos
+ 114   2              for(i=0; i<4; i++) {
+ 115   3                  senha_digitada[i] = scanKey();
+ 116   3                  sendByte('*', 1); // Feedback visual de segurança
+C51 COMPILER V9.60.7.0   SENHACOFRE                                                        04/16/2026 18:42:10 PAGE 3   
+
+ 117   3              }
+ 118   2              
+ 119   2              longerDelay(100);     // Pequena pausa antes de mostrar o resultado
+ 120   2              sendByte(0x01, 0);    // Limpa a tela para a mensagem final
+ 121   2              longerDelay(20);      // Delay vital para o "A" de Access não sumir
+ 122   2              
+ 123   2              // Lógica de comparação de strings
+ 124   2              erro = 0;
+ 125   2              for(i=0; i<4; i++) {
+ 126   3                  if(senha_digitada[i] != senha_correta[i]) {
+ 127   4                      erro = 1;
+ 128   4                      break;
+ 129   4                  }
+ 130   3              }
+ 131   2              
+ 132   2              // Exibição do resultado da validação
+ 133   2              if(erro == 0) {
+ 134   3                  escreverTexto("Access Granted");
+ 135   3              } else {
+ 136   3                  escreverTexto("Access Denied");
+ 137   3              }
+ 138   2              
+ 139   2              longerDelay(3000); // Exibe o resultado por 3 segundos antes de reiniciar
+ 140   2          }
+ 141   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    498    ----
+   CONSTANT SIZE    =     57    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      9      17
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----       1
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

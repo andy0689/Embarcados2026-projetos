@@ -1,0 +1,91 @@
+C51 COMPILER V9.60.7.0   GLCD                                                              05/30/2026 16:27:27 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE GLCD
+OBJECT MODULE PLACED IN .\Objects\glcd.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE glcd.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\glcd
+                    -.lst) TABS(2) OBJECT(.\Objects\glcd.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include <intrins.h>
+   3          #include "glcd.h"
+   4          
+   5          void glcd_delay_ms(unsigned int ms) {
+   6   1          unsigned int i, j;
+   7   1          for(i=0; i<ms; i++) for(j=0; j<120; j++);
+   8   1      }
+   9          
+  10          void GLCD_Enable() {
+  11   1          EN = 1;
+  12   1          _nop_(); _nop_();
+  13   1          EN = 0;
+  14   1      }
+  15          
+  16          void GLCD_Command(unsigned char cmd) {
+  17   1          RS = 0; RW = 0;
+  18   1          GlcdDataBus = cmd;
+  19   1          GLCD_Enable();
+  20   1          glcd_delay_ms(2); // Mantém estável o controlador do Proteus
+  21   1      }
+  22          
+  23          void GLCD_Data(unsigned char dat) {
+  24   1          RS = 1; RW = 0;
+  25   1          GlcdDataBus = dat;
+  26   1          GLCD_Enable();
+  27   1          _nop_(); _nop_();
+  28   1      }
+  29          
+  30          void GLCD_SetAddress(unsigned char x, unsigned char y) {
+  31   1          if(y < 32) {
+  32   2              GLCD_Command(0x80 | y);     
+  33   2              GLCD_Command(0x80 | x);     
+  34   2          } else {
+  35   2              GLCD_Command(0x80 | (y-32)); 
+  36   2              GLCD_Command(0x88 | x);     
+  37   2          }
+  38   1      }
+  39          
+  40          void GLCD_Clear() {
+  41   1          unsigned char i, j;
+  42   1          GLCD_Command(0x34); 
+  43   1          for(i=0; i<32; i++) {
+  44   2              GLCD_Command(0x80 | i); 
+  45   2              GLCD_Command(0x80);      
+  46   2              for(j=0; j<32; j++) { 
+  47   3                  GLCD_Data(0x00); 
+  48   3              }
+  49   2          }
+  50   1          GLCD_Command(0x36); 
+  51   1      }
+  52          
+  53          void GLCD_Init() {
+  54   1          PSB = 1; 
+C51 COMPILER V9.60.7.0   GLCD                                                              05/30/2026 16:27:27 PAGE 2   
+
+  55   1          RST = 0; glcd_delay_ms(30); RST = 1; glcd_delay_ms(30); 
+  56   1          
+  57   1          GLCD_Command(0x30); 
+  58   1          GLCD_Command(0x0C); 
+  59   1          GLCD_Command(0x01); 
+  60   1          glcd_delay_ms(10);
+  61   1          
+  62   1          GLCD_Command(0x36); 
+  63   1          glcd_delay_ms(5);
+  64   1          GLCD_Clear();
+  65   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    196    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----       1
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

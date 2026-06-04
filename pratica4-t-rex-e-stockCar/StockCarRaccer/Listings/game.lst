@@ -1,0 +1,378 @@
+C51 COMPILER V9.60.7.0   GAME                                                              05/30/2026 16:27:27 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE GAME
+OBJECT MODULE PLACED IN .\Objects\game.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE game.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\game
+                    -.lst) TABS(2) OBJECT(.\Objects\game.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include <stdlib.H>
+   3          #include <intrins.H>  
+   4          #include "glcd.h"
+   5          #include "game.h"
+   6          
+   7          extern void GLCD_Command(unsigned char cmd);
+   8          extern void GLCD_Data(unsigned char dat);
+   9          extern void GLCD_Clear(void);
+  10          
+  11          #define ROAD_WIDTH 38  
+  12          #define MAX_OBSTACLES 2
+  13          
+  14          // --- VARIÁVEIS GLOBAIS ---
+  15          unsigned char idata roadLeft[64];
+  16          
+  17          unsigned char carY = 52; 
+  18          unsigned char obstacleX[MAX_OBSTACLES]; 
+  19          unsigned char obstacleY[MAX_OBSTACLES]; 
+  20          unsigned char obstacleFaixa[MAX_OBSTACLES]; 
+  21          volatile bit gameOver = 0;
+  22          unsigned char jogo_velocidade = 6; 
+  23          
+  24          unsigned char contador_curva = 0; 
+  25          unsigned char fase_tracejado = 0;
+  26          unsigned int score = 0;
+  27          bit modo_noite = 0; 
+  28          unsigned char invulnerabilidade_inicial = 0; 
+  29          
+  30          unsigned int semente_aleatoria = 12345;
+  31          
+  32          volatile unsigned char faixa_atual = 1; 
+  33          bit btn_dir_liberado = 1;
+  34          bit btn_esq_liberado = 1;
+  35          
+  36          // PINAGEM
+  37          sbit BTN_FISICO_P03 = P0^3;  
+  38          sbit BTN_FISICO_P02 = P0^2;  
+  39          sbit COL_COMUM      = P0^6;  
+  40          
+  41          // --- SPRITES ---
+  42          unsigned char code SPRITE_JOGADOR[8] = {0x18, 0x42, 0x18, 0x3C, 0x18, 0x42, 0x3C, 0x00};
+  43          unsigned char code SPRITE_INIMIGO[8] = {0x00, 0x3C, 0x42, 0x18, 0x3C, 0x18, 0x42, 0x18};
+  44          
+  45          unsigned char code FONTE_PERFEITA[10][8] = {
+  46              {0x3C, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3C},
+  47              {0x18, 0x38, 0x18, 0x18, 0x18, 0x18, 0x18, 0x7E},
+  48              {0x3C, 0x66, 0x06, 0x0C, 0x18, 0x30, 0x60, 0x7E},
+  49              {0x3C, 0x66, 0x06, 0x1C, 0x06, 0x06, 0x66, 0x3C},
+  50              {0x0C, 0x1C, 0x3C, 0x6C, 0x6C, 0x7E, 0x0C, 0x0C},
+  51              {0x7E, 0x60, 0x60, 0x7C, 0x06, 0x06, 0x66, 0x3C},
+  52              {0x3C, 0x66, 0x60, 0x7C, 0x66, 0x66, 0x66, 0x3C},
+  53              {0x7E, 0x66, 0x06, 0x0C, 0x18, 0x18, 0x18, 0x18},
+  54              {0x3C, 0x66, 0x66, 0x3C, 0x66, 0x66, 0x66, 0x3C},
+C51 COMPILER V9.60.7.0   GAME                                                              05/30/2026 16:27:27 PAGE 2   
+
+  55              {0x3C, 0x66, 0x66, 0x3E, 0x06, 0x06, 0x66, 0x3C} 
+  56          };
+  57          
+  58          unsigned char code TEXTO_BATEU[5][8] = {
+  59              {0x7C, 0x66, 0x66, 0x7C, 0x66, 0x66, 0x66, 0x7C},
+  60              {0x3C, 0x66, 0x66, 0x7E, 0x66, 0x66, 0x66, 0x66},
+  61              {0x7E, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18},
+  62              {0x7E, 0x60, 0x60, 0x7C, 0x60, 0x60, 0x60, 0x7E},
+  63              {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3C} 
+  64          };
+  65          
+  66          void game_delay_ms(unsigned int ms) {
+  67   1          unsigned int i, j;
+  68   1          for(i=0; i<ms; i++) for(j=0; j<120; j++);
+  69   1      }
+  70          
+  71          unsigned char Obter_Faixa_Segura() {
+  72   1          semente_aleatoria = (semente_aleatoria * 32719 + 3) % 32749;
+  73   1          return (unsigned char)(semente_aleatoria % 3);
+  74   1      }
+  75          
+  76          void Game_Init() {
+  77   1          unsigned char y;
+  78   1          gameOver = 0;
+  79   1          faixa_atual = 1; 
+  80   1          carY = 52; 
+  81   1          contador_curva = 0;
+  82   1          fase_tracejado = 0;
+  83   1          score = 0;      
+  84   1          modo_noite = 0; 
+  85   1          btn_dir_liberado = 1;
+  86   1          btn_esq_liberado = 1;
+  87   1          invulnerabilidade_inicial = 30; 
+  88   1          
+  89   1          for(y=0; y<64; y++) roadLeft[y] = 45; 
+  90   1          
+  91   1          obstacleY[0] = 0;   obstacleFaixa[0] = 0;
+  92   1          obstacleY[1] = 24;  obstacleFaixa[1] = 2;
+  93   1          
+  94   1          COL_COMUM = 1;
+  95   1          P0 = 0xFF; 
+  96   1      }
+  97          
+  98          void Read_Buttons() {
+  99   1          P0 = 0xFF; 
+ 100   1          _nop_();
+ 101   1          
+ 102   1          COL_COMUM = 1; _nop_();
+ 103   1          COL_COMUM = 0; _nop_(); _nop_();
+ 104   1      
+ 105   1          if (BTN_FISICO_P03 == 0) {
+ 106   2              _nop_(); 
+ 107   2              if (BTN_FISICO_P03 == 0) { 
+ 108   3                  if (btn_dir_liberado) {
+ 109   4                      if (faixa_atual < 2) faixa_atual++;
+ 110   4                      btn_dir_liberado = 0; 
+ 111   4                  }
+ 112   3              }
+ 113   2          } else {
+ 114   2              btn_dir_liberado = 1; 
+ 115   2          }
+ 116   1          
+C51 COMPILER V9.60.7.0   GAME                                                              05/30/2026 16:27:27 PAGE 3   
+
+ 117   1          if (BTN_FISICO_P02 == 0) {
+ 118   2              _nop_();
+ 119   2              if (BTN_FISICO_P02 == 0) { 
+ 120   3                  if (btn_esq_liberado) {
+ 121   4                      if (faixa_atual > 0) faixa_atual--;
+ 122   4                      btn_esq_liberado = 0; 
+ 123   4                  }
+ 124   3              }
+ 125   2          } else {
+ 126   2              btn_esq_liberado = 1; 
+ 127   2          }
+ 128   1      
+ 129   1          COL_COMUM = 1;
+ 130   1      }
+ 131          
+ 132          bit Any_Button_Pressed() {
+ 133   1          bit pressed = 0;
+ 134   1          P0 = 0xFF;
+ 135   1          COL_COMUM = 0;
+ 136   1          _nop_(); _nop_();
+ 137   1          if(BTN_FISICO_P03 == 0 || BTN_FISICO_P02 == 0) {
+ 138   2              pressed = 1;
+ 139   2          }
+ 140   1          COL_COMUM = 1;
+ 141   1          return pressed;
+ 142   1      }
+ 143          
+ 144          void Update_Track() {
+ 145   1          unsigned char y, desvio;
+ 146   1          unsigned int bloco_atual;
+ 147   1          
+ 148   1          for(y=63; y>0; y--) roadLeft[y] = roadLeft[y-1];
+ 149   1          
+ 150   1          fase_tracejado = (fase_tracejado + 1) & 3;
+ 151   1          contador_curva++;
+ 152   1          semente_aleatoria += contador_curva;
+ 153   1      
+ 154   1          if(contador_curva > 35) { 
+ 155   2              contador_curva = 0;
+ 156   2              desvio = Obter_Faixa_Segura();
+ 157   2              if(desvio == 0 && roadLeft[0] < 50)      roadLeft[0] += 3; 
+ 158   2              else if(desvio == 1 && roadLeft[0] > 38) roadLeft[0] -= 3; 
+ 159   2          }
+ 160   1      
+ 161   1          if (!gameOver) {
+ 162   2              score++;
+ 163   2              
+ 164   2              // --- MODIFICAÇÃO DO FAROL DE 100 EM 100 ---
+ 165   2              // Ex: Score 0-100 -> bloco_atual = 0 (Par -> Noite Desativada)
+ 166   2              // Ex: Score 101-200 -> bloco_atual = 1 (Ímpar -> Noite Ativada)
+ 167   2              bloco_atual = score / 100;
+ 168   2              if ((bloco_atual % 2) != 0) {
+ 169   3                  modo_noite = 1; // Liga o farol nos blocos ímpares
+ 170   3              } else {
+ 171   3                  modo_noite = 0; // Desliga o farol nos blocos pares
+ 172   3              }
+ 173   2          }
+ 174   1      }
+ 175          
+ 176          void Move_Obstacles() {
+ 177   1          unsigned char i;
+ 178   1          for(i=0; i<MAX_OBSTACLES; i++) {
+C51 COMPILER V9.60.7.0   GAME                                                              05/30/2026 16:27:27 PAGE 4   
+
+ 179   2              if(obstacleY[i] < 64) {
+ 180   3                  obstacleY[i]++; 
+ 181   3              } else {
+ 182   3                  obstacleY[i] = 0;  
+ 183   3                  obstacleFaixa[i] = Obter_Faixa_Segura(); 
+ 184   3              }
+ 185   2          }
+ 186   1      }
+ 187          
+ 188          void Check_Collision() {
+ 189   1          unsigned char i;
+ 190   1          if(gameOver) return;
+ 191   1          
+ 192   1          if(invulnerabilidade_inicial > 0) {
+ 193   2              invulnerabilidade_inicial--;
+ 194   2              return;
+ 195   2          }
+ 196   1      
+ 197   1          for(i=0; i<MAX_OBSTACLES; i++) {
+ 198   2              if(obstacleY[i] >= 46 && obstacleY[i] <= 58) {
+ 199   3                  if(obstacleFaixa[i] == faixa_atual) {
+ 200   4                      gameOver = 1; 
+ 201   4                  }
+ 202   3              }
+ 203   2          }
+ 204   1      }
+ 205          
+ 206          void Draw_Game() {
+ 207   1          unsigned char y, x, i, spriteY;
+ 208   1          unsigned char left_byte, right_byte;
+ 209   1          unsigned int buffer_shift;
+ 210   1          unsigned int temp_score;
+ 211   1          unsigned char digitos[4];
+ 212   1          bit desenha_linha;
+ 213   1          
+ 214   1          unsigned char x_f_esq, x_f_dir;
+ 215   1          unsigned char bit_i, mask;
+ 216   1          unsigned char pos_pixel_objeto;
+ 217   1      
+ 218   1          temp_score = score;
+ 219   1          digitos[0] = temp_score / 1000; temp_score %= 1000;
+ 220   1          digitos[1] = temp_score / 100;  temp_score %= 100;
+ 221   1          digitos[2] = temp_score / 10;
+ 222   1          digitos[3] = temp_score % 10;
+ 223   1      
+ 224   1          for(y = 0; y < 64; y++) {
+ 225   2              if(gameOver) return; 
+ 226   2      
+ 227   2              GLCD_SetAddress(0, y);
+ 228   2              left_byte = roadLeft[y] / 8;
+ 229   2              right_byte = (roadLeft[y] + ROAD_WIDTH) / 8;
+ 230   2              desenha_linha = (((y + fase_tracejado) % 8) < 4);
+ 231   2              
+ 232   2              for(x = 0; x < 16; x++) {
+ 233   3                  unsigned char data_to_send = 0x00;
+ 234   3                  
+ 235   3                  if(desenha_linha) {
+ 236   4                      if(x == left_byte)  data_to_send |= (0x80 >> (roadLeft[y] % 8));
+ 237   4                      if(x == right_byte) data_to_send |= (0x80 >> ((roadLeft[y] + ROAD_WIDTH) % 8));
+ 238   4                  }
+ 239   3                  
+ 240   3                  if(y >= carY && y < (carY + 8)) {
+C51 COMPILER V9.60.7.0   GAME                                                              05/30/2026 16:27:27 PAGE 5   
+
+ 241   4                      spriteY = y - carY;
+ 242   4                      pos_pixel_objeto = roadLeft[y] + 3 + (faixa_atual * 11);
+ 243   4                      
+ 244   4                      buffer_shift = (unsigned int)SPRITE_JOGADOR[spriteY] << 8;
+ 245   4                      buffer_shift = buffer_shift >> (pos_pixel_objeto % 8);
+ 246   4                      
+ 247   4                      if(x == (pos_pixel_objeto / 8))     data_to_send |= (unsigned char)(buffer_shift >> 8);
+ 248   4                      if(x == ((pos_pixel_objeto / 8) + 1)) data_to_send |= (unsigned char)(buffer_shift & 0xFF)
+             -;
+ 249   4                  }
+ 250   3                  
+ 251   3                  for(i = 0; i < MAX_OBSTACLES; i++) {
+ 252   4                      if(obstacleFaixa[i] <= 2) {
+ 253   5                          if(y >= obstacleY[i] && y < (obstacleY[i] + 8)) {
+ 254   6                              spriteY = y - obstacleY[i];
+ 255   6                              pos_pixel_objeto = roadLeft[y] + 3 + (obstacleFaixa[i] * 11);
+ 256   6                              
+ 257   6                              buffer_shift = (unsigned int)SPRITE_INIMIGO[spriteY] << 8;
+ 258   6                              buffer_shift = buffer_shift >> (pos_pixel_objeto % 8);
+ 259   6                              
+ 260   6                              if(x == (pos_pixel_objeto / 8))     data_to_send |= (unsigned char)(buffer_shift >
+             -> 8);
+ 261   6                              if(x == ((pos_pixel_objeto / 8) + 1)) data_to_send |= (unsigned char)(buffer_shift
+             - & 0xFF);
+ 262   6                          }
+ 263   5                      }
+ 264   4                  }
+ 265   3      
+ 266   3                  if(modo_noite && (y >= 38) && (y < carY)) {
+ 267   4                      unsigned char abertura = (carY - y) / 2;
+ 268   4                      unsigned char pos_carro_lanterna = roadLeft[y] + 3 + (faixa_atual * 11);
+ 269   4                      x_f_esq = pos_carro_lanterna - abertura;
+ 270   4                      x_f_dir = pos_carro_lanterna + 6 + abertura;
+ 271   4                      
+ 272   4                      if(((x * 8) + 7 >= x_f_esq) && ((x * 8) <= x_f_dir)) {
+ 273   5                          mask = 0;
+ 274   5                          for(bit_i = 0; bit_i < 8; bit_i++) {
+ 275   6                              unsigned char px = (x * 8) + bit_i;
+ 276   6                              if((px >= x_f_esq) && (px <= x_f_dir))  mask |= (0x80 >> bit_i);
+ 277   6                          }
+ 278   5                          data_to_send |= mask;
+ 279   5                      }
+ 280   4                  }
+ 281   3      
+ 282   3                  if(y >= 1 && y < 9 && x < 4) {
+ 283   4                      data_to_send |= FONTE_PERFEITA[digitos[x]][y - 1];
+ 284   4                  }
+ 285   3                  
+ 286   3                  GLCD_Data(data_to_send);
+ 287   3              }
+ 288   2          }
+ 289   1      }
+ 290          
+ 291          void Delay_Game() {
+ 292   1          unsigned char t;
+ 293   1          for(t = 0; t < jogo_velocidade; t++) {
+ 294   2              if(gameOver) return; 
+ 295   2              Read_Buttons();        
+ 296   2              game_delay_ms(10); 
+ 297   2          }
+ 298   1      }
+ 299          
+C51 COMPILER V9.60.7.0   GAME                                                              05/30/2026 16:27:27 PAGE 6   
+
+ 300          void Tela_Bateu() {
+ 301   1          unsigned char y, x;
+ 302   1          for(y = 0; y < 64; y++) {
+ 303   2              GLCD_SetAddress(0, y);
+ 304   2              for(x = 0; x < 16; x++) GLCD_Data(0x00);
+ 305   2          }
+ 306   1          game_delay_ms(15);
+ 307   1      
+ 308   1          for(y = 0; y < 64; y++) {
+ 309   2              GLCD_SetAddress(0, y);
+ 310   2              for(x = 0; x < 16; x++) {
+ 311   3                  unsigned char byte_texto = 0x00;
+ 312   3                  if(y >= 28 && y < 36 && x >= 5 && x <= 9) {
+ 313   4                      byte_texto = TEXTO_BATEU[x - 5][y - 28];
+ 314   4                  }
+ 315   3                  GLCD_Data(byte_texto);
+ 316   3              }
+ 317   2          }
+ 318   1      }
+ 319          
+ 320          void Game_Update() {
+ 321   1          if(gameOver) return;
+ 322   1      
+ 323   1          Update_Track();
+ 324   1          Move_Obstacles();
+ 325   1          Check_Collision();
+ 326   1      
+ 327   1          if(gameOver) {
+ 328   2              Tela_Bateu(); 
+ 329   2              game_delay_ms(800); 
+ 330   2              
+ 331   2              while(Any_Button_Pressed() == 1) { _nop_(); }
+ 332   2              while(Any_Button_Pressed() == 0) { _nop_(); }
+ 333   2              
+ 334   2              GLCD_Clear(); 
+ 335   2              game_delay_ms(15);
+ 336   2              return; 
+ 337   2          }
+ 338   1      
+ 339   1          Draw_Game(); 
+ 340   1          Delay_Game(); 
+ 341   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1360    ----
+   CONSTANT SIZE    =    136    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     16      19
+   IDATA SIZE       =     64    ----
+   BIT SIZE         =      4       2
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

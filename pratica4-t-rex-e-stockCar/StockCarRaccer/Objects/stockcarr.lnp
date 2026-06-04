@@ -1,0 +1,6 @@
+".\Objects\STARTUP.obj",
+".\Objects\glcd.obj",
+".\Objects\game.obj",
+".\Objects\main.obj" 
+TO ".\Objects\stockcarr" 
+PRINT(".\Listings\stockcarr.m51")

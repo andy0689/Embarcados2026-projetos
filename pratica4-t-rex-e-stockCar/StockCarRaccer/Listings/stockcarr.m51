@@ -1,0 +1,668 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    05/30/2026  16:27:28  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\STARTUP.obj, .\Objects\glcd.obj, .\Objects\game.obj, .\Objects\main.obj TO .\Objec
+>> ts\stockcarr PRINT (.\Listings\stockcarr.m51)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\STARTUP.obj (?C_STARTUP)
+  .\Objects\glcd.obj (GLCD)
+  .\Objects\game.obj (GAME)
+  .\Objects\main.obj (MAIN)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?IMUL)
+  C:\KEIL_V5\C51\LIB\C51S.LIB (?C?UIDIV)
+
+
+LINK MAP OF MODULE:  .\Objects\stockcarr (?C_STARTUP)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0011H     UNIT         _DATA_GROUP_
+                    0019H     0007H                  *** GAP ***
+            BIT     0020H.0   0000H.4   UNIT         ?BI?GAME
+            BIT     0020H.4   0000H.1   UNIT         _BIT_GROUP_
+                    0020H.5   0000H.3                *** GAP ***
+            DATA    0021H     0010H     UNIT         ?DT?GAME
+            IDATA   0031H     0040H     UNIT         ?ID?GAME
+            IDATA   0071H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     07FDH                  *** GAP ***
+            CODE    0800H     02E1H     UNIT         ?PR?DRAW_GAME?GAME
+            CODE    0AE1H     008CH     UNIT         ?C_C51STARTUP
+            CODE    0B6DH     008CH     UNIT         ?PR?TELA_BATEU?GAME
+            CODE    0BF9H     0088H     UNIT         ?CO?GAME
+            CODE    0C81H     006EH     UNIT         ?PR?UPDATE_TRACK?GAME
+            CODE    0CEFH     0067H     UNIT         ?C?LIB_CODE
+            CODE    0D56H     0040H     UNIT         ?PR?READ_BUTTONS?GAME
+            CODE    0D96H     003AH     UNIT         ?PR?GAME_UPDATE?GAME
+            CODE    0DD0H     0035H     UNIT         ?PR?GLCD_INIT?GLCD
+            CODE    0E05H     0035H     UNIT         ?PR?GAME_INIT?GAME
+            CODE    0E3AH     002FH     UNIT         ?PR?CHECK_COLLISION?GAME
+            CODE    0E69H     0029H     UNIT         ?PR?OBTER_FAIXA_SEGURA?GAME
+            CODE    0E92H     0027H     UNIT         ?PR?GLCD_CLEAR?GLCD
+            CODE    0EB9H     0023H     UNIT         ?C_INITSEG
+            CODE    0EDCH     0022H     UNIT         ?PR?_GLCD_SETADDRESS?GLCD
+            CODE    0EFEH     0020H     UNIT         ?PR?_GLCD_DELAY_MS?GLCD
+            CODE    0F1EH     0020H     UNIT         ?PR?_GAME_DELAY_MS?GAME
+            CODE    0F3EH     001FH     UNIT         ?PR?MOVE_OBSTACLES?GAME
+            CODE    0F5DH     0019H     UNIT         ?PR?DELAY_GAME?GAME
+            CODE    0F76H     0016H     UNIT         ?PR?ANY_BUTTON_PRESSED?GAME
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 2
+
+
+            CODE    0F8CH     0013H     UNIT         ?PR?_GLCD_COMMAND?GLCD
+            CODE    0F9FH     000EH     UNIT         ?PR?MAIN?MAIN
+            CODE    0FADH     000CH     UNIT         ?PR?_GLCD_DATA?GLCD
+            CODE    0FB9H     0007H     UNIT         ?PR?GLCD_ENABLE?GLCD
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\stockcarr (?C_STARTUP)
+
+
+SEGMENT                                BIT_GROUP          DATA_GROUP 
+  +--> CALLED SEGMENT               START    LENGTH     START    LENGTH
+-----------------------------------------------------------------------
+?C_C51STARTUP                       -----    -----      -----    -----
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN                       -----    -----      -----    -----
+  +--> ?PR?GLCD_INIT?GLCD
+  +--> ?PR?GLCD_CLEAR?GLCD
+  +--> ?PR?GAME_INIT?GAME
+  +--> ?PR?GAME_UPDATE?GAME
+
+?PR?GLCD_INIT?GLCD                  -----    -----      -----    -----
+  +--> ?PR?_GLCD_DELAY_MS?GLCD
+  +--> ?PR?_GLCD_COMMAND?GLCD
+  +--> ?PR?GLCD_CLEAR?GLCD
+
+?PR?_GLCD_COMMAND?GLCD              -----    -----      -----    -----
+  +--> ?PR?GLCD_ENABLE?GLCD
+  +--> ?PR?_GLCD_DELAY_MS?GLCD
+
+?PR?GLCD_CLEAR?GLCD                 -----    -----      -----    -----
+  +--> ?PR?_GLCD_COMMAND?GLCD
+  +--> ?PR?_GLCD_DATA?GLCD
+
+?PR?_GLCD_DATA?GLCD                 -----    -----      -----    -----
+  +--> ?PR?GLCD_ENABLE?GLCD
+
+?PR?GAME_UPDATE?GAME                -----    -----      -----    -----
+  +--> ?PR?UPDATE_TRACK?GAME
+  +--> ?PR?MOVE_OBSTACLES?GAME
+  +--> ?PR?CHECK_COLLISION?GAME
+  +--> ?PR?TELA_BATEU?GAME
+  +--> ?PR?_GAME_DELAY_MS?GAME
+  +--> ?PR?ANY_BUTTON_PRESSED?GAME
+  +--> ?PR?GLCD_CLEAR?GLCD
+  +--> ?PR?DRAW_GAME?GAME
+  +--> ?PR?DELAY_GAME?GAME
+
+?PR?UPDATE_TRACK?GAME               -----    -----      -----    -----
+  +--> ?PR?OBTER_FAIXA_SEGURA?GAME
+
+?PR?MOVE_OBSTACLES?GAME             -----    -----      -----    -----
+  +--> ?PR?OBTER_FAIXA_SEGURA?GAME
+
+?PR?TELA_BATEU?GAME                 -----    -----      0008H    0003H
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 3
+
+
+  +--> ?PR?_GLCD_SETADDRESS?GLCD
+  +--> ?PR?_GLCD_DATA?GLCD
+  +--> ?PR?_GAME_DELAY_MS?GAME
+  +--> ?CO?GAME
+
+?PR?_GLCD_SETADDRESS?GLCD           -----    -----      0018H    0001H
+  +--> ?PR?_GLCD_COMMAND?GLCD
+
+?PR?ANY_BUTTON_PRESSED?GAME         0020H.4  0000H.1    -----    -----
+
+?PR?DRAW_GAME?GAME                  0020H.4  0000H.1    0008H    0010H
+  +--> ?PR?_GLCD_SETADDRESS?GLCD
+  +--> ?CO?GAME
+  +--> ?PR?_GLCD_DATA?GLCD
+
+?PR?DELAY_GAME?GAME                 -----    -----      -----    -----
+  +--> ?PR?READ_BUTTONS?GAME
+  +--> ?PR?_GAME_DELAY_MS?GAME
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\stockcarr (?C_STARTUP)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        ?C_STARTUP
+  C:0AE1H         SEGMENT       ?C_C51STARTUP
+  I:0071H         SEGMENT       ?STACK
+  C:0000H         PUBLIC        ?C_STARTUP
+  D:00E0H         SYMBOL        ACC
+  D:00F0H         SYMBOL        B
+  D:0083H         SYMBOL        DPH
+  D:0082H         SYMBOL        DPL
+  N:0000H         SYMBOL        IBPSTACK
+  N:0100H         SYMBOL        IBPSTACKTOP
+  N:0080H         SYMBOL        IDATALEN
+  C:0AE4H         SYMBOL        IDATALOOP
+  N:0000H         SYMBOL        PBPSTACK
+  N:0100H         SYMBOL        PBPSTACKTOP
+  N:0000H         SYMBOL        PDATALEN
+  N:0000H         SYMBOL        PDATASTART
+  N:0000H         SYMBOL        PPAGE
+  N:0000H         SYMBOL        PPAGEENABLE
+  D:00A0H         SYMBOL        PPAGE_SFR
+  D:0081H         SYMBOL        SP
+  C:0AE1H         SYMBOL        STARTUP1
+  N:0000H         SYMBOL        XBPSTACK
+  N:0000H         SYMBOL        XBPSTACKTOP
+  N:0000H         SYMBOL        XDATALEN
+  N:0000H         SYMBOL        XDATASTART
+  C:0000H         LINE#         126
+  C:0AE1H         LINE#         133
+  C:0AE3H         LINE#         134
+  C:0AE4H         LINE#         135
+  C:0AE5H         LINE#         136
+  C:0AE7H         LINE#         185
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 4
+
+
+  C:0AEAH         LINE#         196
+  -------         ENDMOD        ?C_STARTUP
+
+  -------         MODULE        GLCD
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  C:0DD0H         PUBLIC        GLCD_Init
+  B:00A0H.2       PUBLIC        EN
+  B:00A0H.0       PUBLIC        RS
+  B:00A0H.1       PUBLIC        RW
+  C:0F8FH         PUBLIC        _GLCD_Command
+  C:0FB9H         PUBLIC        GLCD_Enable
+  C:0EFEH         PUBLIC        _glcd_delay_ms
+  C:0E92H         PUBLIC        GLCD_Clear
+  B:00A0H.3       PUBLIC        PSB
+  C:0EDCH         PUBLIC        _GLCD_SetAddress
+  C:0FADH         PUBLIC        _GLCD_Data
+  B:00A0H.5       PUBLIC        RST
+  -------         PROC          _GLCD_DELAY_MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0004H         SYMBOL        i
+  D:0002H         SYMBOL        j
+  -------         ENDDO         
+  C:0EFEH         LINE#         5
+  C:0EFEH         LINE#         7
+  C:0F1DH         LINE#         8
+  -------         ENDPROC       _GLCD_DELAY_MS
+  -------         PROC          GLCD_ENABLE
+  C:0FB9H         LINE#         10
+  C:0FB9H         LINE#         11
+  C:0FBBH         LINE#         12
+  C:0FBDH         LINE#         13
+  C:0FBFH         LINE#         14
+  -------         ENDPROC       GLCD_ENABLE
+  -------         PROC          L?0025
+  -------         ENDPROC       L?0025
+  -------         PROC          _GLCD_COMMAND
+  D:0007H         SYMBOL        cmd
+  C:0F8FH         LINE#         16
+  C:0F8FH         LINE#         17
+  C:0F93H         LINE#         18
+  C:0F95H         LINE#         19
+  C:0F98H         LINE#         20
+  -------         ENDPROC       _GLCD_COMMAND
+  -------         PROC          _GLCD_DATA
+  D:0007H         SYMBOL        dat
+  C:0FADH         LINE#         23
+  C:0FADH         LINE#         24
+  C:0FB1H         LINE#         25
+  C:0FB3H         LINE#         26
+  C:0FB6H         LINE#         27
+  C:0FB8H         LINE#         28
+  -------         ENDPROC       _GLCD_DATA
+  -------         PROC          _GLCD_SETADDRESS
+  D:0018H         SYMBOL        x
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 5
+
+
+  D:0001H         SYMBOL        y
+  C:0EDCH         LINE#         30
+  C:0EE0H         LINE#         31
+  C:0EE7H         LINE#         32
+  C:0EEAH         LINE#         33
+  C:0EEEH         LINE#         34
+  C:0EF0H         LINE#         35
+  C:0EF5H         LINE#         36
+  C:0EFDH         LINE#         37
+  C:0EFDH         LINE#         38
+  -------         ENDPROC       _GLCD_SETADDRESS
+  -------         PROC          GLCD_CLEAR
+  -------         DO            
+  D:0001H         SYMBOL        i
+  D:0006H         SYMBOL        j
+  -------         ENDDO         
+  C:0E92H         LINE#         40
+  C:0E92H         LINE#         42
+  C:0E97H         LINE#         43
+  C:0E99H         LINE#         44
+  C:0EA0H         LINE#         45
+  C:0EA5H         LINE#         46
+  C:0EA7H         LINE#         47
+  C:0EACH         LINE#         48
+  C:0EB0H         LINE#         49
+  C:0EB4H         LINE#         50
+  -------         ENDPROC       GLCD_CLEAR
+  -------         PROC          GLCD_INIT
+  C:0DD0H         LINE#         53
+  C:0DD0H         LINE#         54
+  C:0DD2H         LINE#         55
+  C:0DE0H         LINE#         57
+  C:0DE5H         LINE#         58
+  C:0DEAH         LINE#         59
+  C:0DEFH         LINE#         60
+  C:0DF6H         LINE#         62
+  C:0DFBH         LINE#         63
+  C:0E02H         LINE#         64
+  -------         ENDPROC       GLCD_INIT
+  -------         ENDMOD        GLCD
+
+  -------         MODULE        GAME
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:00A0H         PUBLIC        P2
+  D:0021H         PUBLIC        faixa_atual
+  B:0020H.0       PUBLIC        btn_dir_liberado
+  D:0022H         PUBLIC        semente_aleatoria
+  D:0024H         PUBLIC        carY
+  C:0E69H         PUBLIC        Obter_Faixa_Segura
+  B:0080H.2       PUBLIC        BTN_FISICO_P02
+  B:0080H.3       PUBLIC        BTN_FISICO_P03
+  B:0020H.1       PUBLIC        btn_esq_liberado
+  D:0025H         PUBLIC        score
+  C:0F3EH         PUBLIC        Move_Obstacles
+  D:0027H         PUBLIC        jogo_velocidade
+  D:0028H         PUBLIC        obstacleX
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 6
+
+
+  D:002AH         PUBLIC        obstacleY
+  C:0C09H         PUBLIC        FONTE_PERFEITA
+  B:0020H.2       PUBLIC        modo_noite
+  D:002CH         PUBLIC        fase_tracejado
+  I:0031H         PUBLIC        roadLeft
+  B:0020H.3       PUBLIC        gameOver
+  D:002DH         PUBLIC        obstacleFaixa
+  C:0C81H         PUBLIC        Update_Track
+  B:0080H.6       PUBLIC        COL_COMUM
+  C:0BF9H         PUBLIC        SPRITE_JOGADOR
+  C:0D96H         PUBLIC        Game_Update
+  C:0F76H         PUBLIC        Any_Button_Pressed
+  C:0C01H         PUBLIC        SPRITE_INIMIGO
+  D:002FH         PUBLIC        invulnerabilidade_inicial
+  C:0F5DH         PUBLIC        Delay_Game
+  C:0F1EH         PUBLIC        _game_delay_ms
+  C:0D56H         PUBLIC        Read_Buttons
+  C:0B6DH         PUBLIC        Tela_Bateu
+  D:0030H         PUBLIC        contador_curva
+  C:0C59H         PUBLIC        TEXTO_BATEU
+  C:0800H         PUBLIC        Draw_Game
+  C:0E05H         PUBLIC        Game_Init
+  C:0E3AH         PUBLIC        Check_Collision
+  -------         PROC          _GAME_DELAY_MS
+  D:0006H         SYMBOL        ms
+  -------         DO            
+  D:0004H         SYMBOL        i
+  D:0002H         SYMBOL        j
+  -------         ENDDO         
+  C:0F1EH         LINE#         66
+  C:0F1EH         LINE#         68
+  C:0F3DH         LINE#         69
+  -------         ENDPROC       _GAME_DELAY_MS
+  -------         PROC          OBTER_FAIXA_SEGURA
+  C:0E69H         LINE#         71
+  C:0E69H         LINE#         72
+  C:0E84H         LINE#         73
+  C:0E91H         LINE#         74
+  -------         ENDPROC       OBTER_FAIXA_SEGURA
+  -------         PROC          GAME_INIT
+  -------         DO            
+  D:0007H         SYMBOL        y
+  -------         ENDDO         
+  C:0E05H         LINE#         76
+  C:0E05H         LINE#         78
+  C:0E07H         LINE#         79
+  C:0E0AH         LINE#         80
+  C:0E0DH         LINE#         81
+  C:0E10H         LINE#         82
+  C:0E12H         LINE#         83
+  C:0E16H         LINE#         84
+  C:0E18H         LINE#         85
+  C:0E1AH         LINE#         86
+  C:0E1CH         LINE#         87
+  C:0E1FH         LINE#         89
+  C:0E29H         LINE#         91
+  C:0E2EH         LINE#         92
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 7
+
+
+  C:0E34H         LINE#         94
+  C:0E36H         LINE#         95
+  C:0E39H         LINE#         96
+  -------         ENDPROC       GAME_INIT
+  -------         PROC          READ_BUTTONS
+  C:0D56H         LINE#         98
+  C:0D56H         LINE#         99
+  C:0D59H         LINE#         100
+  C:0D5AH         LINE#         102
+  C:0D5DH         LINE#         103
+  C:0D61H         LINE#         105
+  C:0D64H         LINE#         106
+  C:0D65H         LINE#         107
+  C:0D68H         LINE#         108
+  C:0D6BH         LINE#         109
+  C:0D74H         LINE#         110
+  C:0D76H         LINE#         111
+  C:0D76H         LINE#         112
+  C:0D76H         LINE#         113
+  C:0D78H         LINE#         114
+  C:0D7AH         LINE#         115
+  C:0D7AH         LINE#         117
+  C:0D7DH         LINE#         118
+  C:0D7EH         LINE#         119
+  C:0D81H         LINE#         120
+  C:0D84H         LINE#         121
+  C:0D8DH         LINE#         122
+  C:0D8FH         LINE#         123
+  C:0D8FH         LINE#         124
+  C:0D8FH         LINE#         125
+  C:0D91H         LINE#         126
+  C:0D93H         LINE#         127
+  C:0D93H         LINE#         129
+  C:0D95H         LINE#         130
+  -------         ENDPROC       READ_BUTTONS
+  -------         PROC          ANY_BUTTON_PRESSED
+  -------         DO            
+  B:0020H.4       SYMBOL        pressed
+  -------         ENDDO         
+  C:0F76H         LINE#         132
+  C:0F76H         LINE#         133
+  C:0F78H         LINE#         134
+  C:0F7BH         LINE#         135
+  C:0F7DH         LINE#         136
+  C:0F7FH         LINE#         137
+  C:0F85H         LINE#         138
+  C:0F87H         LINE#         139
+  C:0F87H         LINE#         140
+  C:0F89H         LINE#         141
+  C:0F8BH         LINE#         142
+  -------         ENDPROC       ANY_BUTTON_PRESSED
+  -------         PROC          UPDATE_TRACK
+  -------         DO            
+  D:0007H         SYMBOL        y
+  D:0007H         SYMBOL        desvio
+  D:0006H         SYMBOL        bloco_atual
+  -------         ENDDO         
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 8
+
+
+  C:0C81H         LINE#         144
+  C:0C81H         LINE#         148
+  C:0C91H         LINE#         150
+  C:0C98H         LINE#         151
+  C:0C9AH         LINE#         152
+  C:0CA5H         LINE#         154
+  C:0CACH         LINE#         155
+  C:0CAFH         LINE#         156
+  C:0CB2H         LINE#         157
+  C:0CC2H         LINE#         158
+  C:0CD0H         LINE#         159
+  C:0CD0H         LINE#         161
+  C:0CD3H         LINE#         162
+  C:0CDBH         LINE#         167
+  C:0CE5H         LINE#         168
+  C:0CE9H         LINE#         169
+  C:0CEBH         LINE#         170
+  C:0CECH         LINE#         171
+  C:0CEEH         LINE#         172
+  C:0CEEH         LINE#         173
+  C:0CEEH         LINE#         174
+  -------         ENDPROC       UPDATE_TRACK
+  -------         PROC          MOVE_OBSTACLES
+  -------         DO            
+  D:0003H         SYMBOL        i
+  -------         ENDDO         
+  C:0F3EH         LINE#         176
+  C:0F3EH         LINE#         178
+  C:0F40H         LINE#         179
+  C:0F4AH         LINE#         180
+  C:0F4BH         LINE#         181
+  C:0F4DH         LINE#         182
+  C:0F4FH         LINE#         183
+  C:0F58H         LINE#         184
+  C:0F58H         LINE#         185
+  C:0F5CH         LINE#         186
+  -------         ENDPROC       MOVE_OBSTACLES
+  -------         PROC          CHECK_COLLISION
+  -------         DO            
+  D:0007H         SYMBOL        i
+  -------         ENDDO         
+  C:0E3AH         LINE#         188
+  C:0E3AH         LINE#         190
+  C:0E3DH         LINE#         192
+  C:0E44H         LINE#         193
+  C:0E47H         LINE#         195
+  C:0E47H         LINE#         197
+  C:0E49H         LINE#         198
+  C:0E5AH         LINE#         199
+  C:0E62H         LINE#         200
+  C:0E64H         LINE#         201
+  C:0E64H         LINE#         202
+  C:0E64H         LINE#         203
+  C:0E68H         LINE#         204
+  -------         ENDPROC       CHECK_COLLISION
+  -------         PROC          DRAW_GAME
+  -------         DO            
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 9
+
+
+  D:0008H         SYMBOL        y
+  D:0009H         SYMBOL        x
+  D:0005H         SYMBOL        i
+  D:000AH         SYMBOL        spriteY
+  D:000BH         SYMBOL        left_byte
+  D:000CH         SYMBOL        right_byte
+  D:000DH         SYMBOL        buffer_shift
+  D:0002H         SYMBOL        temp_score
+  D:000FH         SYMBOL        digitos
+  B:0020H.4       SYMBOL        desenha_linha
+  D:0005H         SYMBOL        x_f_esq
+  D:0004H         SYMBOL        x_f_dir
+  D:0006H         SYMBOL        bit_i
+  D:0007H         SYMBOL        mask
+  D:0013H         SYMBOL        pos_pixel_objeto
+  -------         DO            
+  D:0014H         SYMBOL        data_to_send
+  -------         DO            
+  D:0015H         SYMBOL        abertura
+  D:0016H         SYMBOL        pos_carro_lanterna
+  -------         DO            
+  D:0017H         SYMBOL        px
+  -------         ENDDO         
+  -------         ENDDO         
+  -------         ENDDO         
+  -------         ENDDO         
+  C:0800H         LINE#         206
+  C:0800H         LINE#         218
+  C:0804H         LINE#         219
+  C:0820H         LINE#         220
+  C:083CH         LINE#         221
+  C:0849H         LINE#         222
+  C:0856H         LINE#         224
+  C:0859H         LINE#         225
+  C:085FH         LINE#         227
+  C:0866H         LINE#         228
+  C:0874H         LINE#         229
+  C:0887H         LINE#         230
+  C:0897H         LINE#         232
+  C:089AH         LINE#         233
+  C:089DH         LINE#         235
+  C:08A0H         LINE#         236
+  C:08BAH         LINE#         237
+  C:08D6H         LINE#         238
+  C:08D6H         LINE#         240
+  C:08F2H         LINE#         241
+  C:08F9H         LINE#         242
+  C:090BH         LINE#         244
+  C:0916H         LINE#         245
+  C:092FH         LINE#         247
+  C:093EH         LINE#         248
+  C:0953H         LINE#         249
+  C:0953H         LINE#         251
+  C:0955H         LINE#         252
+  C:0963H         LINE#         253
+  C:0983H         LINE#         254
+  C:098FH         LINE#         255
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 10
+
+
+  C:09A0H         LINE#         257
+  C:09ABH         LINE#         258
+  C:09C4H         LINE#         260
+  C:09D3H         LINE#         261
+  C:09E9H         LINE#         262
+  C:09E9H         LINE#         263
+  C:09E9H         LINE#         264
+  C:09F2H         LINE#         266
+  C:0A0BH         LINE#         267
+  C:0A1AH         LINE#         268
+  C:0A2CH         LINE#         269
+  C:0A30H         LINE#         270
+  C:0A37H         LINE#         272
+  C:0A63H         LINE#         273
+  C:0A65H         LINE#         274
+  C:0A66H         LINE#         275
+  C:0A6FH         LINE#         276
+  C:0A86H         LINE#         277
+  C:0A8AH         LINE#         278
+  C:0A8DH         LINE#         279
+  C:0A8DH         LINE#         280
+  C:0A8DH         LINE#         282
+  C:0AA1H         LINE#         283
+  C:0AC3H         LINE#         284
+  C:0AC3H         LINE#         286
+  C:0AC8H         LINE#         287
+  C:0AD4H         LINE#         288
+  C:0AE0H         LINE#         289
+  -------         ENDPROC       DRAW_GAME
+  -------         PROC          DELAY_GAME
+  -------         DO            
+  D:0001H         SYMBOL        t
+  -------         ENDDO         
+  C:0F5DH         LINE#         291
+  C:0F5DH         LINE#         293
+  C:0F65H         LINE#         294
+  C:0F68H         LINE#         295
+  C:0F6BH         LINE#         296
+  C:0F72H         LINE#         297
+  C:0F75H         LINE#         298
+  -------         ENDPROC       DELAY_GAME
+  -------         PROC          TELA_BATEU
+  -------         DO            
+  D:0008H         SYMBOL        y
+  D:0009H         SYMBOL        x
+  -------         DO            
+  D:000AH         SYMBOL        byte_texto
+  -------         ENDDO         
+  -------         ENDDO         
+  C:0B6DH         LINE#         300
+  C:0B6DH         LINE#         302
+  C:0B70H         LINE#         303
+  C:0B77H         LINE#         304
+  C:0B88H         LINE#         305
+  C:0B91H         LINE#         306
+  C:0B98H         LINE#         308
+  C:0B9BH         LINE#         309
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 11
+
+
+  C:0BA2H         LINE#         310
+  C:0BA5H         LINE#         311
+  C:0BA8H         LINE#         312
+  C:0BC3H         LINE#         313
+  C:0BE1H         LINE#         314
+  C:0BE1H         LINE#         315
+  C:0BE6H         LINE#         316
+  C:0BEFH         LINE#         317
+  C:0BF8H         LINE#         318
+  -------         ENDPROC       TELA_BATEU
+  -------         PROC          GAME_UPDATE
+  C:0D96H         LINE#         320
+  C:0D96H         LINE#         321
+  C:0D99H         LINE#         323
+  C:0D9CH         LINE#         324
+  C:0D9FH         LINE#         325
+  C:0DA2H         LINE#         327
+  C:0DA5H         LINE#         328
+  C:0DA8H         LINE#         329
+  C:0DAFH         LINE#         331
+  C:0DB7H         LINE#         332
+  C:0DBFH         LINE#         334
+  C:0DC2H         LINE#         335
+  C:0DC9H         LINE#         337
+  C:0DC9H         LINE#         339
+  C:0DCCH         LINE#         340
+  C:0DCFH         LINE#         341
+  -------         ENDPROC       GAME_UPDATE
+  -------         ENDMOD        GAME
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:00A0H         PUBLIC        P2
+  C:0F9FH         PUBLIC        main
+  -------         PROC          MAIN
+  C:0F9FH         LINE#         5
+  C:0F9FH         LINE#         6
+  C:0F9FH         LINE#         7
+  C:0FA2H         LINE#         9
+  C:0FA5H         LINE#         11
+  C:0FA8H         LINE#         13
+  C:0FA8H         LINE#         14
+  C:0FA8H         LINE#         15
+  C:0FABH         LINE#         16
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        ?C?IMUL
+  C:0CEFH         PUBLIC        ?C?IMUL
+  -------         ENDMOD        ?C?IMUL
+
+  -------         MODULE        ?C?UIDIV
+  C:0D01H         PUBLIC        ?C?UIDIV
+  -------         ENDMOD        ?C?UIDIV
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 06DBH BYTE (85%) *
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  05/30/2026  16:27:28  PAGE 12
+
+
+******************************************************************************
+
+Program Size: data=106.5 xdata=0 code=1987
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)
