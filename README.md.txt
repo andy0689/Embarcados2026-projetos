@@ -13,7 +13,7 @@ Este repositório contém 4 práticas desenvolvidas para o aprendizado de progra
 
 ---
 
-## 📁 Detalhes das Práticas
+## 📁 Detalhes das Práticas 
 
 ### Prática 1: Blinker (Pisca-Pisca)
 * **Como funciona:** Esta é uma prática puramente visual para teste de saídas digitais. Não há interação com botões. Os LEDs foram programados para acender e apagar em um intervalo de tempo determinado (delay), demonstrando o funcionamento básico do fluxo de código no microcontrolador.
